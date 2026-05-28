@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>/grill-with-docs Demo — Skills</title>
+<style>
+  :root {
+    --navy:   #1E2761;
+    --navyM:  #2A3B8F;
+    --bg:     #F5F7FA;
+    --white:  #FFFFFF;
+    --dark:   #1A1A2E;
+    --mid:    #4A5568;
+    --light:  #94A3B8;
+    --ice:    #CADCFC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    color: var(--dark); background: var(--white);
+  }
+  a { text-decoration: none; }
+
+  /* Nav */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--navy); display: flex; align-items: center;
+    justify-content: space-between; padding: .7rem 2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .topnav .logo { font-family:"Courier New",monospace; font-size:1.2rem;
+    font-weight:700; color:var(--ice); }
+  .topnav .back {
+    color: var(--ice); font-size:.85rem; display:flex; align-items:center; gap:.4rem;
+    transition: color .2s;
+  }
+  .topnav .back:hover { color:#fff; }
+
+  /* Hero */
+  .hero {
+    min-height: 70vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 5rem 1rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+  .hero-badge {
+    display: inline-block; background: rgba(255,255,255,.15);
+    color: #fff; font-size:.75rem; font-weight:700; letter-spacing:2px;
+    padding:.3rem .9rem; border-radius:2rem; margin-bottom:1.2rem;
+    text-transform: uppercase;
+  }
+  .hero-cmd {
+    font-family:"Courier New",monospace; font-weight:900;
+    line-height:1; letter-spacing:-1px;
+  }
+  .hero-tagline { font-size:1.4rem; color:rgba(255,255,255,.85);
+    margin:.9rem 0 .5rem; font-weight:300; }
+  .hero-sub { font-size:1rem; color:rgba(255,255,255,.6); margin-bottom:2rem; }
+  .hero-cta {
+    display:inline-block; background:#fff; font-size:1rem; font-weight:700;
+    padding:.75rem 2rem; border-radius:.4rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .hero-cta:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(0,0,0,.2); }
+
+  /* Sections */
+  section { padding: 4.5rem 1rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+  .sec-title { font-size: clamp(1.5rem,4vw,2.2rem); font-weight:800; margin-bottom:.4rem; }
+  .sec-sub { color:var(--mid); font-size:1rem; margin-bottom:2rem; }
+
+  /* 3-col cards */
+  .col3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; }
+  @media(max-width:600px){ .col3{ grid-template-columns:1fr; } }
+  .col-card {
+    border-radius:.6rem; overflow:hidden;
+    box-shadow:0 2px 14px rgba(0,0,0,.07);
+  }
+  .col-card-top { padding:.65rem 1rem; font-weight:800; font-size:.9rem; color:#fff; }
+  .col-card-body { padding:1rem; font-size:.88rem; line-height:1.65; color:var(--mid);
+    background:var(--bg); min-height:100px; }
+
+  /* Example box */
+  .ex-wrap { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+  @media(max-width:580px){ .ex-wrap{ grid-template-columns:1fr; } }
+  .ex-box { border-radius:.65rem; overflow:hidden;
+    box-shadow:0 2px 14px rgba(0,0,0,.08); }
+  .ex-header { padding:.6rem 1rem; font-weight:800; font-size:.85rem; color:#fff; }
+  .ex-body { background:var(--white); padding:1.1rem; font-size:.88rem;
+    line-height:1.7; color:var(--dark); min-height:160px; }
+  .ex-footer { padding:.4rem 1rem; font-size:.75rem; font-weight:700;
+    color:#fff; text-align:center; }
+
+  /* Steps */
+  .steps { display:flex; flex-direction:column; gap:1rem; }
+  .step { display:flex; align-items:center; gap:1rem;
+    border-radius:.55rem; overflow:hidden;
+    box-shadow:0 2px 12px rgba(0,0,0,.07); }
+  .step-num { min-width:56px; height:58px; display:flex; align-items:center;
+    justify-content:center; font-size:1.4rem; font-weight:900; color:#fff; }
+  .step-body { flex:1; padding:.9rem 1rem; font-size:.95rem; color:var(--dark); }
+  .step-cmd {
+    font-family:"Courier New",monospace; font-size:1.6rem; font-weight:900;
+    padding:.9rem 1.5rem; width:100%; display:block;
+  }
+
+  /* CTA dark */
+  .cta-dark {
+    text-align:center; padding:5rem 1rem;
+  }
+  .cta-dark .sec-title { color:#fff; }
+  .cta-dark .sec-sub { color:var(--ice); }
+  .glow-cmd {
+    display:inline-block; background:var(--dark);
+    font-family:"Courier New",monospace; font-size:2rem; font-weight:900;
+    padding:.75rem 2.5rem; border-radius:.4rem; letter-spacing:2px;
+    margin-bottom:1rem;
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100%{ box-shadow:0 0 28px currentColor; opacity:.85; }
+    50%     { box-shadow:0 0 55px currentColor; opacity:1; }
+  }
+  .cta-hint { font-size:.85rem; opacity:.6; }
+
+  /* Reveal */
+  .reveal { opacity:0; transform:translateY(24px);
+    transition:opacity .55s ease, transform .55s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .rd1 { transition-delay:.1s; } .rd2 { transition-delay:.2s; } .rd3 { transition-delay:.3s; }
+
+  /* Footer */
+  footer { background:var(--dark); color:var(--mid);
+    text-align:center; padding:1.2rem; font-size:.78rem; }
+  footer span { color: var(--accent, #aaa); }
+
+  :root { --accent:#4F46E5; }
+  .hero      { background: linear-gradient(135deg, #4F46E5 0%, #332e95 100%); }
+  .hero-cta  { color: #4F46E5; }
+  .col-card-top { background: #4F46E5; }
+  .ex-left-h { background: #4F46E5; }
+  .ex-right-h{ background: #16A34A; }
+  .ex-left-f { background: #4F46E5; }
+  .ex-right-f{ background: #16A34A; }
+  .step-n1   { background: #4F46E5; }
+  .step-n3   { background: #16A34A; }
+  .glow-cmd  { color: #4F46E5; }
+  .cta-dark  { background: linear-gradient(135deg, var(--navy) 0%, var(--navyM) 100%); }
+  footer span { color: #4F46E5; }
+  .sec-title-accent { color: #4F46E5; }
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="logo">/grill-with-docs</div>
+  <a href="index.html" class="back">← 所有 Skills</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Architecture Skill</div>
+    <div class="hero-cmd" style="font-size:clamp(3rem,12vw,7rem);color:#fff">
+      📚 /grill-with-docs
+    </div>
+    <div class="hero-tagline">結合專案文件的深度設計審查</div>
+    <div class="hero-sub">確保新設計與現有架構決策保持一致</div>
+    <a href="#how" class="hero-cta">了解更多 ↓</a>
+  </div>
+</section>
+
+<!-- 3-col overview -->
+<section style="background:#EEF2FF">
+  <div class="container">
+    <div class="sec-title reveal">這個 Skill 做什麼？</div>
+    <div class="sec-sub reveal">三分鐘了解核心價值</div>
+    <div class="col3">
+      
+      <div class="col-card reveal rd1">
+        <div class="col-card-top">它是什麼</div>
+        <div class="col-card-body">在拷問過程中，同時對照專案的 CONTEXT.md 與架構決策記錄（ADR），確保設計不與現有決策衝突。</div>
+      </div>
+      <div class="col-card reveal rd2">
+        <div class="col-card-top">什麼時候用</div>
+        <div class="col-card-body">在有現成文件的專案中，想做架構設計審查，或確認新功能符合現有規範時。</div>
+      </div>
+      <div class="col-card reveal rd3">
+        <div class="col-card-top">你會得到</div>
+        <div class="col-card-body">一份與現有架構對齊的設計，以及自動更新的 CONTEXT.md / ADR 文件。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Example -->
+<section style="background:#fff">
+  <div class="container">
+    <div class="sec-title reveal">實際效果對比</div>
+    <div class="sec-sub reveal">有與沒有 /grill-with-docs 的差異</div>
+    <div class="ex-wrap">
+      <div class="ex-box reveal">
+        <div class="ex-header ex-left-h">忽略文件</div>
+        <div class="ex-body" style="white-space:pre-line">你的新設計方案 A
+↓
+幾週後發現...
+
+「等等，三個月前我們已經
+決定不用這個方案了，因為...
+（看 ADR-007）」
+
+→ 返工</div>
+        <div class="ex-footer ex-left-f">與現有決策衝突 · 浪費成本</div>
+      </div>
+      <div class="ex-box reveal rd2">
+        <div class="ex-header ex-right-h">使用 /grill-with-docs</div>
+        <div class="ex-body" style="white-space:pre-line">AI 讀取 CONTEXT.md + ADR
+↓
+「你的方案與 ADR-007 衝突，
+當時決定不這樣做是因為 X。
+是否有新的理由推翻這個決定？」
+↓
+討論 → 決策更新 → ADR-012 自動建立</div>
+        <div class="ex-footer ex-right-f">與文件對齊 · 決策可追溯</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How to use -->
+<section id="how" style="background:#EEF2FF">
+  <div class="container">
+    <div class="sec-title reveal">如何使用？</div>
+    <div class="sec-sub reveal">在有 CONTEXT.md / ADR 的專案中，輸入 /grill-with-docs</div>
+    <div class="steps">
+      <div class="step reveal" style="background:#F5F7FA;border:1px solid #E2E8F0">
+        <div class="step-num step-n1">1</div>
+        <div class="step-body">開啟 Claude Code，進入你的專案對話</div>
+      </div>
+      <div class="step reveal rd1">
+        <div class="step-cmd" style="color:#4F46E5;background:#1A1A2E">/grill-with-docs</div>
+      </div>
+      <div class="step reveal rd2" style="background:#F0FDF4;border:1px solid #6EE7B7">
+        <div class="step-num step-n3">3</div>
+        <div class="step-body"><strong>完成！</strong>依照 AI 的指引開始互動</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-dark">
+  <div class="container">
+    <div class="sec-title">立刻試試看</div>
+    <div class="sec-sub" style="margin-bottom:2rem">結合專案文件的深度設計審查</div>
+    <div class="glow-cmd">/grill-with-docs</div>
+    <br>
+    <a href="index.html" style="color:var(--ice);font-size:.9rem;display:inline-block;margin-top:1.5rem">
+      ← 回到所有 Skills
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>Claude Code Skills &nbsp;·&nbsp; <span>/grill-with-docs</span></p>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

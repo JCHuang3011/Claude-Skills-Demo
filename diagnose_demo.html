@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>/diagnose Demo — Skills</title>
+<style>
+  :root {
+    --navy:   #1E2761;
+    --navyM:  #2A3B8F;
+    --bg:     #F5F7FA;
+    --white:  #FFFFFF;
+    --dark:   #1A1A2E;
+    --mid:    #4A5568;
+    --light:  #94A3B8;
+    --ice:    #CADCFC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    color: var(--dark); background: var(--white);
+  }
+  a { text-decoration: none; }
+
+  /* Nav */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--navy); display: flex; align-items: center;
+    justify-content: space-between; padding: .7rem 2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .topnav .logo { font-family:"Courier New",monospace; font-size:1.2rem;
+    font-weight:700; color:var(--ice); }
+  .topnav .back {
+    color: var(--ice); font-size:.85rem; display:flex; align-items:center; gap:.4rem;
+    transition: color .2s;
+  }
+  .topnav .back:hover { color:#fff; }
+
+  /* Hero */
+  .hero {
+    min-height: 70vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 5rem 1rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+  .hero-badge {
+    display: inline-block; background: rgba(255,255,255,.15);
+    color: #fff; font-size:.75rem; font-weight:700; letter-spacing:2px;
+    padding:.3rem .9rem; border-radius:2rem; margin-bottom:1.2rem;
+    text-transform: uppercase;
+  }
+  .hero-cmd {
+    font-family:"Courier New",monospace; font-weight:900;
+    line-height:1; letter-spacing:-1px;
+  }
+  .hero-tagline { font-size:1.4rem; color:rgba(255,255,255,.85);
+    margin:.9rem 0 .5rem; font-weight:300; }
+  .hero-sub { font-size:1rem; color:rgba(255,255,255,.6); margin-bottom:2rem; }
+  .hero-cta {
+    display:inline-block; background:#fff; font-size:1rem; font-weight:700;
+    padding:.75rem 2rem; border-radius:.4rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .hero-cta:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(0,0,0,.2); }
+
+  /* Sections */
+  section { padding: 4.5rem 1rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+  .sec-title { font-size: clamp(1.5rem,4vw,2.2rem); font-weight:800; margin-bottom:.4rem; }
+  .sec-sub { color:var(--mid); font-size:1rem; margin-bottom:2rem; }
+
+  /* 3-col cards */
+  .col3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; }
+  @media(max-width:600px){ .col3{ grid-template-columns:1fr; } }
+  .col-card {
+    border-radius:.6rem; overflow:hidden;
+    box-shadow:0 2px 14px rgba(0,0,0,.07);
+  }
+  .col-card-top { padding:.65rem 1rem; font-weight:800; font-size:.9rem; color:#fff; }
+  .col-card-body { padding:1rem; font-size:.88rem; line-height:1.65; color:var(--mid);
+    background:var(--bg); min-height:100px; }
+
+  /* Example box */
+  .ex-wrap { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+  @media(max-width:580px){ .ex-wrap{ grid-template-columns:1fr; } }
+  .ex-box { border-radius:.65rem; overflow:hidden;
+    box-shadow:0 2px 14px rgba(0,0,0,.08); }
+  .ex-header { padding:.6rem 1rem; font-weight:800; font-size:.85rem; color:#fff; }
+  .ex-body { background:var(--white); padding:1.1rem; font-size:.88rem;
+    line-height:1.7; color:var(--dark); min-height:160px; }
+  .ex-footer { padding:.4rem 1rem; font-size:.75rem; font-weight:700;
+    color:#fff; text-align:center; }
+
+  /* Steps */
+  .steps { display:flex; flex-direction:column; gap:1rem; }
+  .step { display:flex; align-items:center; gap:1rem;
+    border-radius:.55rem; overflow:hidden;
+    box-shadow:0 2px 12px rgba(0,0,0,.07); }
+  .step-num { min-width:56px; height:58px; display:flex; align-items:center;
+    justify-content:center; font-size:1.4rem; font-weight:900; color:#fff; }
+  .step-body { flex:1; padding:.9rem 1rem; font-size:.95rem; color:var(--dark); }
+  .step-cmd {
+    font-family:"Courier New",monospace; font-size:1.6rem; font-weight:900;
+    padding:.9rem 1.5rem; width:100%; display:block;
+  }
+
+  /* CTA dark */
+  .cta-dark {
+    text-align:center; padding:5rem 1rem;
+  }
+  .cta-dark .sec-title { color:#fff; }
+  .cta-dark .sec-sub { color:var(--ice); }
+  .glow-cmd {
+    display:inline-block; background:var(--dark);
+    font-family:"Courier New",monospace; font-size:2rem; font-weight:900;
+    padding:.75rem 2.5rem; border-radius:.4rem; letter-spacing:2px;
+    margin-bottom:1rem;
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100%{ box-shadow:0 0 28px currentColor; opacity:.85; }
+    50%     { box-shadow:0 0 55px currentColor; opacity:1; }
+  }
+  .cta-hint { font-size:.85rem; opacity:.6; }
+
+  /* Reveal */
+  .reveal { opacity:0; transform:translateY(24px);
+    transition:opacity .55s ease, transform .55s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .rd1 { transition-delay:.1s; } .rd2 { transition-delay:.2s; } .rd3 { transition-delay:.3s; }
+
+  /* Footer */
+  footer { background:var(--dark); color:var(--mid);
+    text-align:center; padding:1.2rem; font-size:.78rem; }
+  footer span { color: var(--accent, #aaa); }
+
+  :root { --accent:#DC2626; }
+  .hero      { background: linear-gradient(135deg, #DC2626 0%, #8f1919 100%); }
+  .hero-cta  { color: #DC2626; }
+  .col-card-top { background: #DC2626; }
+  .ex-left-h { background: #DC2626; }
+  .ex-right-h{ background: #16A34A; }
+  .ex-left-f { background: #DC2626; }
+  .ex-right-f{ background: #16A34A; }
+  .step-n1   { background: #DC2626; }
+  .step-n3   { background: #16A34A; }
+  .glow-cmd  { color: #DC2626; }
+  .cta-dark  { background: linear-gradient(135deg, var(--navy) 0%, var(--navyM) 100%); }
+  footer span { color: #DC2626; }
+  .sec-title-accent { color: #DC2626; }
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="logo">/diagnose</div>
+  <a href="index.html" class="back">← 所有 Skills</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Debug Skill</div>
+    <div class="hero-cmd" style="font-size:clamp(3rem,12vw,7rem);color:#fff">
+      🔍 /diagnose
+    </div>
+    <div class="hero-tagline">系統化除錯，不再靠直覺</div>
+    <div class="hero-sub">面對難以重現的 bug？用這套流程找出根因</div>
+    <a href="#how" class="hero-cta">了解更多 ↓</a>
+  </div>
+</section>
+
+<!-- 3-col overview -->
+<section style="background:#FFF5F5">
+  <div class="container">
+    <div class="sec-title reveal">這個 Skill 做什麼？</div>
+    <div class="sec-sub reveal">三分鐘了解核心價值</div>
+    <div class="col3">
+      
+      <div class="col-card reveal rd1">
+        <div class="col-card-top">它是什麼</div>
+        <div class="col-card-body">一套紀律嚴格的除錯流程，強迫你先建立「可重現的失敗訊號」，再逐步縮小問題範圍。</div>
+      </div>
+      <div class="col-card reveal rd2">
+        <div class="col-card-top">什麼時候用</div>
+        <div class="col-card-body">遇到難以重現的 bug、效能退化、或說「程式壞了但我不知道為什麼」時。</div>
+      </div>
+      <div class="col-card reveal rd3">
+        <div class="col-card-top">你會得到</div>
+        <div class="col-card-body">一個清晰的根本原因診斷，以及一個防止同類 bug 復發的迴歸測試。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Example -->
+<section style="background:#fff">
+  <div class="container">
+    <div class="sec-title reveal">實際效果對比</div>
+    <div class="sec-sub reveal">有與沒有 /diagnose 的差異</div>
+    <div class="ex-wrap">
+      <div class="ex-box reveal">
+        <div class="ex-header ex-left-h">沒有 /diagnose</div>
+        <div class="ex-body" style="white-space:pre-line">開發者：「這個 bug 很怪，我試了三個小時...
+感覺可能是 cache 問題？或者是 race condition？
+還是 database 的問題？我再試試看...」
+
+（兩天後，問題還在）</div>
+        <div class="ex-footer ex-left-f">盲目猜測 · 浪費時間</div>
+      </div>
+      <div class="ex-box reveal rd2">
+        <div class="ex-header ex-right-h">使用 /diagnose</div>
+        <div class="ex-body" style="white-space:pre-line">Phase 1: 建立失敗訊號
+→ 寫出可重現的測試：✅
+
+Phase 2: 最小化重現條件
+→ 找到最小觸發路徑：✅
+
+Phase 3: 假設 + 驗證
+→ 根本原因：DB 連線池耗盡
+→ 修復 + 迴歸測試：✅</div>
+        <div class="ex-footer ex-right-f">系統化診斷 · 根治問題</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How to use -->
+<section id="how" style="background:#FFF5F5">
+  <div class="container">
+    <div class="sec-title reveal">如何使用？</div>
+    <div class="sec-sub reveal">遇到 bug 時，輸入 /diagnose 並描述問題</div>
+    <div class="steps">
+      <div class="step reveal" style="background:#F5F7FA;border:1px solid #E2E8F0">
+        <div class="step-num step-n1">1</div>
+        <div class="step-body">開啟 Claude Code，進入你的專案對話</div>
+      </div>
+      <div class="step reveal rd1">
+        <div class="step-cmd" style="color:#DC2626;background:#1A1A2E">/diagnose</div>
+      </div>
+      <div class="step reveal rd2" style="background:#F0FDF4;border:1px solid #6EE7B7">
+        <div class="step-num step-n3">3</div>
+        <div class="step-body"><strong>完成！</strong>依照 AI 的指引開始互動</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-dark">
+  <div class="container">
+    <div class="sec-title">立刻試試看</div>
+    <div class="sec-sub" style="margin-bottom:2rem">系統化除錯，不再靠直覺</div>
+    <div class="glow-cmd">/diagnose</div>
+    <br>
+    <a href="index.html" style="color:var(--ice);font-size:.9rem;display:inline-block;margin-top:1.5rem">
+      ← 回到所有 Skills
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>Claude Code Skills &nbsp;·&nbsp; <span>/diagnose</span></p>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

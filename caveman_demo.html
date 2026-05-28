@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>/caveman — 讓 AI 說話更精簡</title>
+<style>
+  :root {
+    --navy:    #1E2761;
+    --navyMid: #2A3B8F;
+    --orange:  #FF6B35;
+    --teal:    #00B894;
+    --bg:      #F5F7FA;
+    --white:   #FFFFFF;
+    --dark:    #1A1A2E;
+    --mid:     #4A5568;
+    --light:   #94A3B8;
+    --ice:     #CADCFC;
+    --red:     #E53E3E;
+    --redL:    #FFF5F5;
+    --tealL:   #E6FAF7;
+    --orangeL: #FFEDE5;
+    --amberL:  #FFFBEB;
+    --amber:   #FCD34D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color: var(--dark);
+    background: var(--white);
+    scroll-behavior: smooth;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  nav .logo {
+    font-family: "Courier New", monospace;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--orange); letter-spacing: 1px;
+  }
+  nav .back {
+    color: var(--ice); text-decoration: none;
+    font-size: .85rem; display: flex; align-items: center; gap: .4rem;
+    transition: color .2s;
+  }
+  nav .back:hover { color: var(--white); }
+
+  /* ── Sections ── */
+  section { padding: 5rem 1rem; }
+  .container { max-width: 900px; margin: 0 auto; }
+  .section-title {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800; margin-bottom: .4rem;
+  }
+  .section-sub {
+    color: var(--mid); font-size: 1.05rem; margin-bottom: 2.5rem;
+  }
+
+  /* ── Hero ── */
+  #hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--navy) 60%, #2A3B8F 100%);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding-top: 5rem;
+    position: relative; overflow: hidden;
+  }
+  #hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 60px,
+      rgba(255,255,255,.02) 60px, rgba(255,255,255,.02) 61px
+    );
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-block;
+    background: var(--orange); color: var(--white);
+    font-size: .8rem; font-weight: 700; letter-spacing: 2px;
+    padding: .3rem .9rem; border-radius: 2rem;
+    margin-bottom: 1.5rem; text-transform: uppercase;
+  }
+  .hero-title {
+    font-family: "Courier New", monospace;
+    font-size: clamp(4rem, 14vw, 9rem);
+    font-weight: 900; color: var(--white);
+    line-height: 1; letter-spacing: -2px;
+  }
+  .hero-title span { color: var(--orange); }
+  .hero-sub {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    color: var(--ice); margin: 1.2rem 0 .6rem;
+    font-weight: 300;
+  }
+  .hero-tag {
+    color: var(--orange); font-size: 1rem; letter-spacing: 1px;
+    margin-bottom: 2.5rem;
+  }
+  .hero-cta {
+    display: inline-block;
+    background: var(--orange); color: var(--white);
+    padding: .9rem 2.2rem; border-radius: .4rem;
+    font-size: 1.1rem; font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(255,107,53,.4);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(255,107,53,.5); }
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    color: var(--ice); font-size: .85rem; opacity: .6;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── Problem ── */
+  #problem { background: var(--bg); }
+  .problem-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 640px) { .problem-grid { grid-template-columns: 1fr; } }
+  .chat-bubble {
+    background: var(--white); border-radius: .75rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+  .chat-header {
+    background: #E2E8F0; padding: .55rem 1rem;
+    font-size: .8rem; color: var(--mid); font-weight: 600;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .chat-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .chat-body {
+    padding: 1.2rem;
+    font-size: .9rem; line-height: 1.7; color: var(--mid);
+  }
+  .word-badge {
+    display: inline-block; margin-top: .8rem;
+    padding: .25rem .7rem; border-radius: 2rem;
+    font-size: .8rem; font-weight: 700;
+  }
+  .badge-red   { background: var(--red);  color: var(--white); }
+  .badge-green { background: var(--teal); color: var(--white); }
+  .pain-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+  .pain-item {
+    background: var(--redL); border: 1px solid #FECACA;
+    border-radius: .5rem; padding: .9rem 1rem;
+    display: flex; align-items: center; gap: .8rem;
+    font-size: 1rem;
+  }
+  .pain-icon { font-size: 1.4rem; }
+
+  /* ── Solution ── */
+  #solution {
+    background: var(--navy);
+    text-align: center;
+  }
+  #solution .section-title { color: var(--white); }
+  #solution .section-sub   { color: var(--ice); }
+  .cmd-box {
+    display: inline-block;
+    background: var(--dark); color: var(--orange);
+    font-family: "Courier New", monospace;
+    font-size: clamp(2rem, 7vw, 4rem);
+    font-weight: 900; padding: 1rem 3rem;
+    border-radius: .5rem;
+    box-shadow: 0 0 40px rgba(255,107,53,.3);
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+  .cmd-hint { color: var(--ice); font-size: 1rem; margin-bottom: 3rem; }
+  .card-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+  }
+  @media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+  .feature-card {
+    border-radius: .6rem; overflow: hidden;
+    text-align: left;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+  }
+  .card-top {
+    padding: .7rem 1rem;
+    font-weight: 800; font-size: 1rem; color: var(--white);
+  }
+  .card-body {
+    padding: 1.1rem; font-size: .92rem; line-height: 1.6;
+  }
+
+  /* ── Before/After ── */
+  #compare { background: var(--bg); }
+  .question-label {
+    text-align: center; margin-bottom: 2rem;
+    font-size: 1.05rem; color: var(--mid); font-style: italic;
+  }
+  .compare-wrap {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .compare-wrap { grid-template-columns: 1fr; }
+    .vs-circle { display: none; }
+  }
+  .compare-col { border-radius: .75rem; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+  .col-header {
+    padding: .7rem 1rem; font-weight: 800; font-size: .95rem; color: var(--white);
+  }
+  .col-body {
+    background: var(--white); padding: 1.2rem;
+    font-size: .9rem; line-height: 1.75; color: var(--dark);
+    min-height: 200px;
+  }
+  .col-footer {
+    padding: .5rem 1rem;
+    font-size: .8rem; font-weight: 700; color: var(--white);
+    text-align: center;
+  }
+  .vs-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: var(--white); font-size: .9rem;
+    align-self: center; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(255,107,53,.4);
+  }
+  .caveman-text .keyword { font-weight: 800; color: var(--navy); }
+  .caveman-text .arrow   { color: var(--orange); font-weight: 800; }
+
+  /* ── Token Explainer ── */
+  #token { background: var(--navy); }
+  #token .section-title { color: var(--white); }
+  #token .section-sub   { color: var(--ice); }
+  .token-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  @media (max-width: 640px) { .token-grid { grid-template-columns: 1fr; } }
+  .token-card {
+    border: 2px solid; border-radius: .6rem; overflow: hidden;
+    text-align: center;
+  }
+  .token-card-top {
+    padding: .65rem; font-weight: 800; font-size: .95rem; color: var(--white);
+  }
+  .token-card-body {
+    padding: 1.3rem .8rem;
+    font-size: .95rem; line-height: 1.75; color: var(--ice);
+    background: rgba(255,255,255,.06);
+  }
+  .token-card-body strong { color: var(--white); }
+  .formula-bar {
+    background: var(--orange); border-radius: .5rem;
+    padding: 1rem 2rem; text-align: center;
+    font-size: 1.3rem; font-weight: 800; color: var(--white);
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(255,107,53,.35);
+  }
+
+  /* ── Benefits ── */
+  #benefits { background: var(--bg); text-align: center; }
+  .big-stat-wrap {
+    display: flex; justify-content: center; align-items: center;
+    flex-wrap: wrap; gap: 2rem; margin-bottom: 3rem;
+  }
+  .big-circle {
+    width: 220px; height: 220px; border-radius: 50%;
+    background: var(--navyMid);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    box-shadow: 0 8px 40px rgba(30,39,97,.35);
+    flex-shrink: 0;
+  }
+  .big-num {
+    font-size: 3rem; font-weight: 900; color: var(--orange); line-height: 1;
+  }
+  .big-lbl { font-size: .9rem; color: var(--ice); margin-top: .3rem; }
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; max-width: 400px;
+  }
+  .stat-tile {
+    background: var(--white); border-radius: .6rem;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    text-align: left;
+  }
+  .stat-label { font-size: .8rem; color: var(--mid); margin-bottom: .2rem; }
+  .stat-val   { font-size: 1.3rem; font-weight: 800; }
+  .disclaimer {
+    margin-top: 1.5rem; font-size: .8rem; color: var(--light); font-style: italic;
+  }
+
+  /* ── How to Use ── */
+  #howto { background: var(--white); }
+  .steps { display: flex; flex-direction: column; gap: 1.2rem; }
+  .step {
+    display: flex; align-items: center; gap: 1.2rem;
+    border-radius: .6rem; overflow: hidden;
+    box-shadow: 0 2px 14px rgba(0,0,0,.07);
+  }
+  .step-num {
+    min-width: 60px; height: 64px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 900; color: var(--white);
+    flex-shrink: 0;
+  }
+  .step-content {
+    flex: 1; padding: 1rem 1.2rem; font-size: 1rem; color: var(--dark);
+  }
+  .step-cmd {
+    font-family: "Courier New", monospace;
+    font-size: 1.8rem; font-weight: 900;
+    color: var(--orange); background: var(--dark);
+    padding: .9rem 1.5rem; width: 100%;
+  }
+  .note-box {
+    margin-top: 2.5rem; background: var(--amberL);
+    border: 2px solid var(--amber); border-radius: .6rem;
+    padding: 1.2rem 1.5rem;
+  }
+  .note-title { font-weight: 800; color: #92400E; margin-bottom: .6rem; }
+  .note-list { list-style: none; display: flex; flex-direction: column; gap: .4rem; }
+  .note-list li { font-size: .92rem; color: var(--dark); padding-left: 1.2rem; position: relative; }
+  .note-list li::before { content: "•"; position: absolute; left: 0; color: var(--amber); }
+
+  /* ── CTA ── */
+  #cta {
+    background: linear-gradient(135deg, var(--navy) 0%, #2A3B8F 100%);
+    text-align: center; padding: 6rem 1rem;
+  }
+  #cta .section-title { color: var(--white); font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: .6rem; }
+  #cta .section-sub   { color: var(--ice); font-size: 1.2rem; margin-bottom: 2.5rem; }
+  .cta-stats {
+    display: flex; justify-content: center; gap: 1.5rem;
+    flex-wrap: wrap; margin-bottom: 2.5rem;
+  }
+  .cta-stat {
+    border: 2px solid var(--orange); border-radius: .5rem;
+    padding: .7rem 1.5rem; min-width: 140px;
+  }
+  .cta-stat .num { font-size: 1.8rem; font-weight: 900; color: var(--orange); }
+  .cta-stat .lbl { font-size: .8rem; color: var(--ice); }
+  .cta-cmd {
+    font-family: "Courier New", monospace;
+    background: var(--dark); color: var(--orange);
+    font-size: 2rem; font-weight: 900;
+    padding: .8rem 2.5rem; border-radius: .4rem;
+    display: inline-block; letter-spacing: 2px;
+    box-shadow: 0 0 40px rgba(255,107,53,.3);
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 0 30px rgba(255,107,53,.3); }
+    50%      { box-shadow: 0 0 60px rgba(255,107,53,.6); }
+  }
+  .cta-hint { color: var(--ice); font-size: .9rem; margin-top: 1rem; opacity: .7; }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--dark); color: var(--mid);
+    text-align: center; padding: 1.5rem;
+    font-size: .8rem;
+  }
+  footer span { color: var(--orange); }
+
+  /* ── Scroll animations ── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+
+  /* ── Counter ── */
+  .counter { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="logo">/caveman</div>
+  <a href="index.html" class="back">← 所有 Skills</a>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Claude Code Skill</div>
+    <div class="hero-title">/<span>caveman</span></div>
+    <div class="hero-sub">讓 AI 說話更精簡</div>
+    <div class="hero-tag">節省 Token &nbsp;·&nbsp; 節省成本 &nbsp;·&nbsp; 更聰明地用 AI</div>
+    <a href="#problem" class="hero-cta">了解更多 ↓</a>
+  </div>
+  <div class="scroll-hint">↓ 向下捲動</div>
+</section>
+
+<!-- Problem -->
+<section id="problem">
+  <div class="container">
+    <div class="section-title reveal">問題：AI 回覆太囉嗦</div>
+    <div class="section-sub reveal">每次回應都是長篇大論，大量 Token 被廢話佔走</div>
+
+    <div class="problem-grid">
+      <!-- Mock chat bubble -->
+      <div class="chat-bubble reveal reveal-delay-1">
+        <div class="chat-header">
+          <div class="chat-dot" style="background:#FF5F57"></div>
+          <div class="chat-dot" style="background:#FEBC2E"></div>
+          <div class="chat-dot" style="background:#28C840"></div>
+          &nbsp; AI 回覆（一般模式）
+        </div>
+        <div class="chat-body">
+          感謝您提出這個非常棒的問題！這確實是很多人都會遇到的情況，讓我來為您詳細解釋。<br><br>
+          Python 是一種直譯式語言，在執行速度上本來就不及編譯式語言（如 C++ 或 Java）。造成效能瓶頸的常見原因包括：資料結構選擇不當、迴圈設計效率不佳、沒有善用 Python 的內建函數與標準庫等。<br><br>
+          建議您可以考慮使用 cProfile 工具對程式進行效能分析，找出真正的瓶頸所在……
+          <br>
+          <span class="word-badge badge-red">約 130 字 · 多 Token</span>
+        </div>
+      </div>
+
+      <!-- Pain points -->
+      <ul class="pain-list reveal reveal-delay-2">
+        <li class="pain-item"><span class="pain-icon">💸</span> Token 用量暴增，費用攀升</li>
+        <li class="pain-item"><span class="pain-icon">⏰</span> 等待時間拉長，效率下降</li>
+        <li class="pain-item"><span class="pain-icon">😵</span> 重點被廢話淹沒，難以閱讀</li>
+        <li class="pain-item"><span class="pain-icon">📈</span> 每月 API 帳單悄悄漲上去</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Solution -->
+<section id="solution">
+  <div class="container" style="text-align:center">
+    <div class="section-title reveal">解決方案</div>
+    <div class="section-sub reveal">一行指令，徹底改變 AI 說話的方式</div>
+
+    <div class="cmd-box reveal">/caveman</div>
+    <div class="cmd-hint reveal">輸入這行，之後所有回覆自動精簡 — 直到你說停止</div>
+
+    <div class="card-grid reveal">
+      <div class="feature-card" style="border:2px solid var(--orange)">
+        <div class="card-top" style="background:var(--orange)">✂️ 剝除廢話</div>
+        <div class="card-body" style="background:var(--orangeL)">
+          去除「感謝您的提問」「當然可以為您解答」等毫無意義的開場白，直接給答案。
+        </div>
+      </div>
+      <div class="feature-card" style="border:2px solid var(--teal)">
+        <div class="card-top" style="background:var(--teal)">🎯 保留重點</div>
+        <div class="card-body" style="background:var(--tealL)">
+          技術術語、程式碼、核心邏輯完整保留，資訊密度更高，不打折扣。
+        </div>
+      </div>
+      <div class="feature-card" style="border:2px solid var(--navyMid)">
+        <div class="card-top" style="background:var(--navyMid)">💰 省 Token</div>
+        <div class="card-body" style="background:#EEF2FF">
+          每次對話減少 30–50% token 用量，長期累積可顯著降低 AI 使用成本。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Before / After -->
+<section id="compare">
+  <div class="container">
+    <div class="section-title reveal">實際效果對比</div>
+    <div class="section-sub reveal">同一個問題，兩種截然不同的回覆方式</div>
+
+    <div class="question-label reveal">
+      ❓ 問題：「為什麼我的 Python 程式跑很慢？」
+    </div>
+
+    <div class="compare-wrap">
+      <!-- Before -->
+      <div class="compare-col reveal" style="border:2px solid var(--red)">
+        <div class="col-header" style="background:var(--red)">❌ 一般模式</div>
+        <div class="col-body">
+          感謝您提出這個非常棒的問題！這確實是很多人都會遇到的情況。<br><br>
+          首先，讓我來為您解釋一下 Python 為什麼有時候會跑得比較慢。Python 是一種直譯式語言，在執行速度上本來就不及編譯式語言。<br><br>
+          造成效能瓶頸的常見原因包括：資料結構選擇不當、迴圈設計效率不佳、沒有善用 Python 的內建函數。<br><br>
+          建議您可以考慮使用 cProfile 工具進行效能分析，找出真正的瓶頸所在……
+        </div>
+        <div class="col-footer" style="background:var(--red)">約 130 字</div>
+      </div>
+
+      <div class="vs-circle">VS</div>
+
+      <!-- After -->
+      <div class="compare-col reveal reveal-delay-2" style="border:2px solid var(--teal)">
+        <div class="col-header" style="background:var(--teal)">✅ Caveman 模式</div>
+        <div class="col-body caveman-text">
+          <span class="keyword">Python 慢</span> <span class="arrow">→</span> 多因素。<br><br>
+          常見原因：<br>
+          &nbsp;&nbsp;• 資料結構錯誤<br>
+          &nbsp;&nbsp;• 迴圈效率差<br>
+          &nbsp;&nbsp;• 未用內建函數<br><br>
+          用 <code style="background:#E6FAF7;padding:2px 6px;border-radius:3px">cProfile</code> 找瓶頸。
+        </div>
+        <div class="col-footer" style="background:var(--teal)">約 35 字 &nbsp;|&nbsp; 省 73%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Token Explainer -->
+<section id="token">
+  <div class="container">
+    <div class="section-title reveal">Token 是什麼？</div>
+    <div class="section-sub reveal">理解為什麼省 Token = 省錢</div>
+
+    <div class="token-grid">
+      <div class="token-card reveal" style="border-color:var(--orange)">
+        <div class="token-card-top" style="background:var(--orange)">Token 是…</div>
+        <div class="token-card-body">
+          AI 處理文字的<br>計量單位<br><br>
+          <strong>約 3~4 中文字<br>= 1 token</strong>
+        </div>
+      </div>
+      <div class="token-card reveal reveal-delay-1" style="border-color:var(--red)">
+        <div class="token-card-top" style="background:var(--red)">用越多…</div>
+        <div class="token-card-body">
+          API 呼叫費用<br>越高<br><br>
+          <strong>每 1M token<br>約 $3~15 USD</strong>
+        </div>
+      </div>
+      <div class="token-card reveal reveal-delay-2" style="border-color:var(--teal)">
+        <div class="token-card-top" style="background:var(--teal)">精簡回覆…</div>
+        <div class="token-card-body">
+          直接減少<br>token 用量<br><br>
+          <strong>帳單金額<br>跟著下降</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-bar reveal">
+      少說廢話&nbsp; → &nbsp;少 Token&nbsp; → &nbsp;省錢
+    </div>
+  </div>
+</section>
+
+<!-- Benefits -->
+<section id="benefits">
+  <div class="container">
+    <div class="section-title reveal">實際效益估算</div>
+    <div class="section-sub reveal">數字說話，效果看得見</div>
+
+    <div class="big-stat-wrap">
+      <div class="big-circle reveal">
+        <div class="big-num"><span class="counter" data-target="50">0</span>%</div>
+        <div class="big-lbl">最高 Token 節省量</div>
+      </div>
+      <div class="stat-grid reveal reveal-delay-1">
+        <div class="stat-tile">
+          <div class="stat-label">每次對話省</div>
+          <div class="stat-val" style="color:var(--teal)">~500 token</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">每天 10 對話</div>
+          <div class="stat-val" style="color:var(--teal)">省 5,000</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">每月累計</div>
+          <div class="stat-val" style="color:var(--orange)">~150K token</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">換算費用省</div>
+          <div class="stat-val" style="color:var(--orange)">$1–5 USD/人</div>
+        </div>
+      </div>
+    </div>
+    <p class="disclaimer">* 估算基於平均對話長度，實際節省依使用習慣而異</p>
+  </div>
+</section>
+
+<!-- How to Use -->
+<section id="howto">
+  <div class="container">
+    <div class="section-title reveal">如何使用？超簡單！</div>
+    <div class="section-sub reveal">三個步驟，一次設定，持續省錢</div>
+
+    <div class="steps">
+      <div class="step reveal" style="background:var(--bg);border:1px solid #E2E8F0">
+        <div class="step-num" style="background:var(--orange)">1</div>
+        <div class="step-content">開啟 Claude Code（任何對話皆可）</div>
+      </div>
+      <div class="step reveal reveal-delay-1">
+        <div class="step-cmd">/caveman</div>
+      </div>
+      <div class="step reveal reveal-delay-2" style="background:var(--tealL);border:1px solid #6EE7B7">
+        <div class="step-num" style="background:var(--teal)">3</div>
+        <div class="step-content"><strong>完成！</strong>之後所有 AI 回覆自動精簡，直到輸入「stop caveman」</div>
+      </div>
+    </div>
+
+    <div class="note-box reveal">
+      <div class="note-title">💡 注意事項</div>
+      <ul class="note-list">
+        <li>技術術語與重要資訊完整保留，不會遺漏任何關鍵內容</li>
+        <li>遇到安全警告等重要訊息時，暫時恢復正常模式後繼續</li>
+        <li>輸入「stop caveman」或「normal mode」可隨時恢復正常</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="section-title">聰明用 AI，不浪費</div>
+    <div class="section-sub">/caveman 讓每次對話更有效率</div>
+
+    <div class="cta-stats">
+      <div class="cta-stat">
+        <div class="num">30–50%</div>
+        <div class="lbl">Token 節省</div>
+      </div>
+      <div class="cta-stat">
+        <div class="num">1 行</div>
+        <div class="lbl">啟動指令</div>
+      </div>
+      <div class="cta-stat">
+        <div class="num">0</div>
+        <div class="lbl">資訊損失</div>
+      </div>
+    </div>
+
+    <div class="cta-cmd">/caveman</div>
+    <div class="cta-hint">現在就試試 — 在 Claude Code 中輸入上方指令</div>
+  </div>
+</section>
+
+<footer>
+  <p>Claude Code &nbsp;·&nbsp; <span>/caveman</span> Skill &nbsp;·&nbsp; 2026</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll(".reveal");
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("visible"); }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 1800;
+    const start = performance.now();
+    function update(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * target);
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounter(e.target);
+        counterObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll(".counter").forEach(el => counterObserver.observe(el));
+
+  // Smooth scroll for nav links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute("href"));
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+</script>
+
+</body>
+</html>
